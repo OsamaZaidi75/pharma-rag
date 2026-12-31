@@ -44,6 +44,11 @@ WORKDIR /app
 COPY requirements-docker.txt ./
 RUN pip install -r requirements-docker.txt
 
+# Bake the local embedding model (bge-small-en-v1.5, 384-dim) into the
+# image so EMBEDDING_PROVIDER=local needs no runtime download.
+ENV FASTEMBED_CACHE_PATH=/app/models
+RUN python -c "from fastembed import TextEmbedding; m = TextEmbedding(model_name='BAAI/bge-small-en-v1.5', cache_dir='/app/models'); print('bge dim', len(list(m.embed(['warmup']))[0]))"
+
 COPY src/ ./src/
 COPY scripts/ ./scripts/
 COPY --from=frontend /build/dist ./frontend/dist

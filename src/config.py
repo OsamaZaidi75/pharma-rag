@@ -23,6 +23,16 @@ class Settings(BaseSettings):
     embedding_model: str = "nvidia/nemotron-3.5-embed-8b"
     embedding_dim: int = 4096
 
+    # Embedding provider switch (2026-12-31): NVIDIA's embedding models
+    # went DEGRADED/EOL, so "local" runs BAAI/bge-small-en-v1.5 via
+    # fastembed (ONNX CPU, 384-dim, model baked into the image at
+    # FASTEMBED_CACHE_PATH). With EMBEDDING_PROVIDER=local also set
+    # EMBEDDING_DIM=384 and point QDRANT_COLLECTION at a 384-dim
+    # collection (pharma_rag_bge384). Default stays "nvidia" so existing
+    # deployments are unchanged.
+    embedding_provider: str = "nvidia"  # "nvidia" | "local"
+    local_embedding_model: str = "BAAI/bge-small-en-v1.5"
+
     # Hosted default is NVIDIA API (OpenAI-compatible). Ollama / OpenAI /
     # Gemini remain as local alternatives. With no LLM reachable (no key
     # set and no Ollama server), /ask falls back to the built-in extractive

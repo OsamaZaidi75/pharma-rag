@@ -43,7 +43,12 @@ class Retriever:
         top_k = top_k or settings.retrieval_top_k
         top_n = top_n or settings.rerank_top_n
 
-        q_emb = self.embedder.embed_one(query)
+        try:
+            q_emb = self.embedder.embed_one(query)
+        except Exception:
+            # Embedding API unavailable (e.g. NVIDIA function DEGRADED):
+            # fall back to BM25-only retrieval instead of failing the ask.
+            q_emb = None
         candidates = vectorstore.hybrid_search(query, q_emb, top_k=top_k)
 
         out = []
